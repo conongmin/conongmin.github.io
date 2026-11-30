@@ -1,187 +1,196 @@
 (function () {
   var D = window.PORTFOLIO;
+  var W = D.works;
   var app = document.getElementById("app");
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var pendingScroll = null;
-  var firstHome = true;
-  var observers = [];
-  var gallery = null;
-  var homeScroll = null;
-
-  // 글자를 쪼개 시간차로 올라오게 합니다. 줄바꿈은 낱말 단위로 유지합니다.
-  function splitTitle(text, accent) {
-    var i = 0;
-    return text.split(" ").map(function (word) {
-      var isAccent = accent && word.indexOf(accent) === 0;
-      var chars = Array.from(word).map(function (ch) {
-        var delay = 240 + i * 34 + (i % 3) * 9; i++;
-        return '<span class="ch" style="animation-delay:' + delay + 'ms">' + esc(ch) + '</span>';
-      }).join("");
-      return '<span class="word' + (isAccent ? " accent" : "") + '" aria-hidden="true">' + chars + '</span>' + (/,$/.test(word) ? '<br>' : '');
-    }).join(" ");
-  }
-
-  function popChars(text) {
-    return Array.from(text).map(function (ch, i) {
-      return '<span class="pop" style="--i:' + i + '">' + esc(ch) + '</span>';
-    }).join("");
-  }
-
-  function scrubWords(text) {
-    return text.split(" ").map(function (w) { return '<span class="scrub">' + esc(w) + '</span>'; }).join(" ");
-  }
-
-  // 화면에 들어올 때 한 번만 재생합니다.
-  function watch() {
-    observers.forEach(function (o) { o.disconnect(); }); observers = [];
-    var items = app.querySelectorAll("[data-reveal]");
-    if (calm || !("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("in"); }); return; }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
-    items.forEach(function (el) { io.observe(el); });
-    observers.push(io);
-  }
-
-  // 소개 문장은 스크롤에 맞춰 낱말이 차례로 밝아집니다.
-  var scrubBound = false;
-  function scrub() {
-    var list = app.querySelectorAll(".scrub");
-    var h = window.innerHeight;
-    list.forEach(function (w, i) {
-      var y = w.getBoundingClientRect().top;
-      var k = calm ? 1 : Math.max(0, Math.min(1, (h * 0.86 - y) / (h * 0.26)));
-      w.style.opacity = (0.22 + k * 0.78).toFixed(2);
-    });
-  }
-  function bindScrub() { if (!scrubBound) { scrubBound = true; window.addEventListener("scroll", scrub, { passive: true }); window.addEventListener("resize", scrub); } scrub(); }
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var cur = 0, part = 0, playingFull = false;
 
   function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  var ICON = {
+    play: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg>',
+    prev: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.5 1.5 3.5 7l6 5.5V1.5z"/></svg>',
+    next: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.5 1.5 10.5 7l-6 5.5V1.5z"/></svg>'
+  };
+
+  function sticks(cls) {
+    return '<div class="sticks" aria-hidden="true"><div class="stick hi ' + (cls || "") + '"><span class="hinge"></span></div><div class="stick lo"></div></div>';
+  }
+
+  function field(label, value, cls, html) {
+    return '<div class="field ' + (cls || "") + '"><dt>' + label + '</dt><dd>' + (html ? value : esc(value)) + '</dd></div>';
+  }
+
+  function slateFields(w, i) {
+    var won = /상$/.test(w.result);
+    return '<dl class="fields">' +
+      field("작품", w.title, "full title") +
+      field("형식", w.kind + " · " + w.ratio, "half") + field("길이", w.length, "half") +
+      field("역할", w.role, "full") +
+      (w.tools ? field("툴", w.tools, "full small") : "") +
+      field("결과", '<span class="' + (won ? "won" : "") + '">' + esc(w.result) + '</span>', "half", true) +
+      field("테이크", pad(i + 1) + " / " + pad(W.length), "half") +
+      field("어디에 냈나", w.context, "full small") +
+      '</dl>';
+  }
+
+  function screenHTML(w, full) {
+    var v = w.videos[part] || w.videos[0];
+    var tall = w.ratio === "9:16";
+    var inner;
+    if (full && v.youtube) {
+      inner = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(v.youtube) + '?autoplay=1" title="' + esc(w.title) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+    } else if (full) {
+      inner = '<video controls autoplay playsinline preload="auto" poster="media/' + v.file + '.jpg" src="media/' + v.file + '.mp4"></video>';
+    } else {
+      inner = '<video muted autoplay loop playsinline preload="metadata" poster="media/' + v.file + '.jpg" src="media/' + v.file + '-preview.mp4" aria-label="' + esc(w.title) + ' 미리보기 (소리 없음)"></video>';
+    }
+    return '<div class="screen ' + (tall ? "tall" : "wide") + '">' + inner + '</div>';
+  }
+
+  function deckBar(w, i) {
+    var parts = w.videos.length > 1 ? w.videos.map(function (v, k) {
+      return '<button class="btn part" data-part="' + k + '" aria-pressed="' + (k === part) + '">' + (k + 1) + '편</button>';
+    }).join("") : "";
+    return '<div class="deck-bar"><span class="count">테이크 <b>' + pad(i + 1) + '</b> / ' + pad(W.length) + (playingFull ? "" : " · 소리 없이 미리보기") + '</span>' +
+      '<div class="ctl">' + parts +
+      (playingFull ? "" : '<button class="btn go" data-act="full">' + ICON.play + '소리 켜고 처음부터</button>') +
+      '<button class="btn" data-act="prev" aria-label="이전 작품">' + ICON.prev + '</button>' +
+      '<button class="btn" data-act="next" aria-label="다음 작품">' + ICON.next + '</button></div></div>';
+  }
+
+  function notes(w) {
+    return '<section class="notes" aria-label="작업 메모"><h2>작업 메모</h2><ul>' +
+      w.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>' +
+      (w.yt ? '<a class="yt" href="https://www.youtube.com/' + esc(w.yt) + '" target="_blank" rel="noopener">유튜브에서 보기</a>' : "") + '</section>';
+  }
+
+  function takeCard(w, i) {
+    var f = w.videos[0].file;
+    return '<li><button class="take" data-i="' + i + '" aria-current="' + (i === cur) + '">' +
+      '<span class="mini" aria-hidden="true"><b></b><i></i></span>' +
+      '<span class="pic"><img src="media/' + f + '.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="media/' + f + '-preview.mp4"></video></span>' +
+      '<span class="meta"><span class="no" aria-label="테이크 ' + (i + 1) + '">' + pad(i + 1) + '</span><span><h3>' + esc(w.title) + '</h3><p>' + esc(w.kind) + ' · ' + esc(w.length) + '</p></span></span>' +
+      '</button></li>';
+  }
+
+  function render() {
+    var w = W[cur];
+    app.innerHTML =
+      '<section class="stage" id="top" aria-label="지금 보는 작품">' +
+        '<div class="monitor">' + screenHTML(w, false) + deckBar(w, cur) + '</div>' +
+        '<div class="side"><div class="slate cur">' + sticks() + slateFields(w, cur) + '</div>' + notes(w) + '</div>' +
+      '</section>' +
+      '<section class="takes" id="takes" aria-labelledby="takes-h"><div class="head"><h2 id="takes-h">작품 ' + W.length + '편</h2><p>누르면 위 모니터에서 바로 재생됩니다</p></div>' +
+        '<ul class="grid">' + W.map(takeCard).join("") + '</ul></section>' +
+      '<section class="sheet" id="sheet" aria-labelledby="sheet-h"><div class="head"><h2 id="sheet-h">기획</h2><p>영상보다 먼저 정한 것들</p></div>' +
+        '<table class="call"><thead><tr><th scope="col">기획</th><th scope="col">어디서</th><th scope="col">한 일</th></tr></thead><tbody>' +
+        D.plans.map(function (p) {
+          return '<tr><th scope="row">' + esc(p.title) + '</th><td class="from">' + esc(p.from) + '</td><td><ul>' +
+            p.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></td></tr>';
+        }).join("") + '</tbody></table>' +
+        '<ul class="record" aria-label="기록">' + D.results.map(function (r) { return '<li><b>' + esc(r.big) + '</b><span>' + esc(r.text) + '</span></li>'; }).join("") + '</ul>' +
+        '<div class="about"><div>' + D.about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") + '</div>' +
+        '<dl class="tools"><dt>쓰는 툴</dt><dd>' + D.skills.map(esc).join(" · ") + '</dd></dl></div>' +
+      '</section>' +
+      '<section class="end" id="end" aria-labelledby="end-h"><h2 id="end-h" class="sr">연락</h2><div class="slate">' + sticks() +
+        '<dl class="fields">' +
+          field("연락", '<a href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a>', "full title", true) +
+          field("이름", D.name, "half") + field("유튜브", '<a href="' + esc(D.channel) + '" target="_blank" rel="noopener">@conongmin</a>', "half", true) +
+        '</dl></div></section>';
+    bind();
+  }
+
+  // 모니터와 슬레이트만 다시 그림
+  function swapStage() {
+    var w = W[cur];
+    var mon = app.querySelector(".monitor");
+    mon.innerHTML = screenHTML(w, playingFull) + deckBar(w, cur);
+    var side = app.querySelector(".side");
+    side.innerHTML = '<div class="slate cur">' + sticks() + slateFields(w, cur) + '</div>' + notes(w);
+    app.querySelectorAll(".take").forEach(function (b) { b.setAttribute("aria-current", String(+b.dataset.i === cur)); });
+    bindStage();
+  }
+
+  // 클래퍼: 위 막대가 들렸다가 '딱' 닫히는 순간 화면이 바뀜
+  function clap(then) {
+    var hi = app.querySelector(".side .stick.hi");
+    if (calm || !hi || !hi.animate || document.hidden) { then(); return; }
+    var done = false;
+    var once = function () { if (!done) { done = true; then(); } };
+    setTimeout(once, 450); // 애니메이션이 멈춰도 화면은 반드시 바뀜
+    var a = hi.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-24deg)" }], { duration: 170, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    a.onfinish = function () {
+      var b = hi.animate([{ transform: "rotate(-24deg)" }, { transform: "rotate(0deg)" }], { duration: 110, easing: "cubic-bezier(.7,0,1,.6)", fill: "forwards" });
+      b.onfinish = once;
+    };
+  }
+
+  function select(i, scroll) {
+    if (i === cur && !scroll) return;
+    var go = function () {
+      cur = (i + W.length) % W.length; part = 0; playingFull = false;
+      swapStage();
+      history.replaceState(null, "", "#/works/" + W[cur].id);
+      document.title = W[cur].title + " · 노호민 포트폴리오";
+    };
+    if (scroll) {
+      document.getElementById("top").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+      setTimeout(function () { clap(go); }, calm ? 0 : 280);
+    } else { clap(go); }
+  }
+
+  function bindStage() {
+    app.querySelectorAll(".monitor [data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var act = b.dataset.act;
+        if (act === "full") { playingFull = true; swapStage(); }
+        else select(cur + (act === "next" ? 1 : -1));
+      });
+    });
+    app.querySelectorAll(".monitor .part").forEach(function (b) {
+      b.addEventListener("click", function () { part = +b.dataset.part; swapStage(); });
     });
   }
 
-  function card(w, idx) {
-    var r = w.ratio === "9:16" ? "0.5625" : "1.7778";
-    var f = w.videos[0].file;
-    var win = /상$/.test(w.result) ? " win" : "";
-    var attrs = calm ? 'data-reveal style="--r:' + r + ';--d:' + Math.min(idx, 5) * 90 + 'ms"' : 'data-r="' + r + '" data-title="' + esc(w.title) + '" style="--r:' + r + '"';
-    return '<a class="card" ' + attrs + ' href="#/works/' + w.id + '">' +
-      '<span class="frame"><img src="media/' + f + '.jpg" alt="">' +
-      '<video data-src="media/' + f + '-preview.mp4" muted loop playsinline preload="none"></video>' +
-      '<span class="shade"></span><span class="badge' + win + '">' + esc(w.badge) + '</span></span>' +
-      '<h3>' + esc(w.title) + '</h3><p>' + esc(w.kind) + ' · ' + esc(w.length) + '</p></a>';
-  }
-
-  function home() {
-    var heroHtml = '<div class="hero' + (firstHome && !calm ? " play" : " still") + '"><p class="eyebrow">' + esc(D.eyebrow) + '</p>' +
-      '<h1 aria-label="' + esc(D.lead) + '">' + splitTitle(D.lead, "메시지") + '</h1>' +
-      '<div class="cta"><a href="#/" data-go="works">작품 보기</a><a href="' + esc(D.channel) + '" target="_blank" rel="noopener">유튜브 채널 ↗</a></div>' +
-      (calm ? '' : '<div class="cue" aria-hidden="true"><span>스크롤</span><i></i></div>') + '</div>';
-    var worksHtml = calm ?
-      heroHtml + '<section id="works" class="rail-wrap" aria-label="작품"><div class="rail">' + D.works.map(card).join("") + '</div>' +
-      '<button class="arrow prev" aria-label="이전 작품">‹</button><button class="arrow next" aria-label="다음 작품">›</button></section>' :
-      '<section id="works" class="stage" aria-label="작품"><div class="pin">' + heroHtml +
-      '<div class="deck">' + D.works.map(card).join("") + '</div>' +
-      '<div class="counter" aria-hidden="true"><span class="num"></span><span class="name"></span><span class="bar"><i></i></span></div>' +
-      '</div></section>';
-    if (gallery) { gallery.destroy(); gallery = null; }
-    app.innerHTML = worksHtml +
-      '<section class="block"><h2>결과</h2><div class="results">' +
-      D.results.map(function (r, i) { return '<div data-reveal style="--d:' + i * 130 + 'ms"><strong>' + popChars(r.big) + '</strong><span>' + esc(r.text) + '</span></div>'; }).join("") +
-      '</div></section>' +
-      '<section class="block"><h2>소개</h2><div class="about">' +
-      D.about.map(function (p) { return '<p>' + scrubWords(p) + '</p>'; }).join("") + '</div></section>' +
-      '<section class="block" id="plans"><h2>기획</h2><div class="plans">' +
-      D.plans.map(function (p, i) {
-        return '<article data-reveal style="--d:' + i * 120 + 'ms"><h3>' + esc(p.title) + '</h3><small>' + esc(p.from) + '</small><ul>' +
-          p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join("") + '</ul></article>';
-      }).join("") + '</div></section>' +
-      '<section class="block"><h2>툴</h2><div class="skills">' +
-      D.skills.map(function (s, i) { return '<span data-reveal style="--d:' + i * 38 + 'ms">' + esc(s) + '</span>'; }).join("") + '</div></section>' +
-      '<section class="block contact" id="contact"><h2>연락</h2><a class="mail" data-reveal href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a><p class="channel"><a href="' + esc(D.channel) + '" target="_blank" rel="noopener">유튜브 채널 ↗</a></p></section>';
-
-    if (window.setKineticLevel) window.setKineticLevel(1);
-    firstHome = false;
-    var heroEl = app.querySelector(".hero.play");
-    if (heroEl) setTimeout(function () { heroEl.classList.add("done"); }, 2600);
-    watch(); bindScrub();
-    var go = app.querySelector("[data-go]");
-    if (go) go.addEventListener("click", function (e) { e.preventDefault(); goTo("works", true); });
-    if (calm) {
-      var rail = app.querySelector(".rail");
-      var step = function (dir) { rail.scrollBy({ left: dir * Math.max(320, rail.clientWidth * 0.6), behavior: "auto" }); };
-      app.querySelector(".prev").onclick = function () { step(-1); };
-      app.querySelector(".next").onclick = function () { step(1); };
-    } else {
-      gallery = window.initGallery(app.querySelector(".stage"));
-      app.querySelectorAll(".deck .card").forEach(function (c) {
-        c.addEventListener("click", function () { homeScroll = window.scrollY; });
+  function bind() {
+    bindStage();
+    app.querySelectorAll(".take").forEach(function (b) {
+      b.addEventListener("click", function () { select(+b.dataset.i, true); });
+      if (!finePointer || calm) return;
+      var v = b.querySelector("video");
+      b.addEventListener("mouseenter", function () {
+        if (!v.src) v.src = v.dataset.src;
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        b.classList.add("live");
       });
-    }
+      b.addEventListener("mouseleave", function () { v.pause(); b.classList.remove("live"); });
+    });
   }
 
-  function goTo(id, smooth) {
-    if (id === "works" && gallery) { window.scrollTo({ top: gallery.startY(), behavior: smooth ? "smooth" : "instant" }); return; }
-    var t = document.getElementById(id);
-    if (t) t.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
-  }
-
-  function player(v, w) {
-    if (v.youtube) {
-      return '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(v.youtube) + '" title="' + esc(w.title) + '" allowfullscreen></iframe>';
-    }
-    return '<video controls playsinline preload="metadata" poster="media/' + v.file + '.jpg" src="media/' + v.file + '.mp4"></video>';
-  }
-
-  function detail(id) {
-    var i = D.works.findIndex(function (w) { return w.id === id; });
-    if (i < 0) { location.hash = "#/"; return; }
-    var w = D.works[i];
-    var prev = D.works[(i + D.works.length - 1) % D.works.length];
-    var next = D.works[(i + 1) % D.works.length];
-    var rows = [["형식", w.kind + " · " + w.ratio + " · " + w.length], ["대상", w.context], ["결과", w.result], ["역할", w.role]];
-    if (w.tools) rows.push(["툴", w.tools]);
-    if (window.setKineticLevel) window.setKineticLevel(0.45);
-    firstHome = false;
-    if (gallery) { gallery.destroy(); gallery = null; }
-    app.innerHTML = '<article class="detail enter">' +
-      '<div class="players ' + (w.ratio === "9:16" ? "tall" : "wide") + '">' + w.videos.map(function (v) { return player(v, w); }).join("") + '</div>' +
-      '<div><a class="back" href="#/">← 전체 작품</a><h1>' + esc(w.title) + '</h1><p class="kind">' + esc(w.badge) + '</p><dl>' +
-      rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join("") + '</dl><ul>' +
-      w.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") + '</ul>' +
-      (w.yt ? '<a class="yt" href="https://www.youtube.com/' + esc(w.yt) + '" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>' : '') +
-      '<div class="pager"><a href="#/works/' + prev.id + '">← ' + esc(prev.title) + '</a><a href="#/works/' + next.id + '">' + esc(next.title) + ' →</a></div>' +
-      '</div></article>';
-    var enterEl = app.querySelector(".detail.enter");
-    if (enterEl) setTimeout(function () { enterEl.classList.remove("enter"); }, 1600);
-    document.title = w.title + " · 노호민 포트폴리오";
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
-
-  function route() {
+  function fromHash() {
     var m = location.hash.match(/^#\/works\/([\w-]+)/);
-    if (m) { detail(m[1]); return; }
-    document.title = "노호민 포트폴리오";
-    home();
-    if (pendingScroll) { var id = pendingScroll; pendingScroll = null; goTo(id, false); }
-    else if (homeScroll !== null) { window.scrollTo({ top: homeScroll, behavior: "instant" }); homeScroll = null; }
-    else { window.scrollTo({ top: 0, behavior: "instant" }); }
+    if (!m) return;
+    var i = W.findIndex(function (w) { return w.id === m[1]; });
+    if (i >= 0 && i !== cur) { cur = i; part = 0; playingFull = false; swapStage(); document.title = W[cur].title + " · 노호민 포트폴리오"; }
   }
 
   document.querySelectorAll("[data-scroll]").forEach(function (a) {
     a.addEventListener("click", function (e) {
+      var t = document.getElementById(a.dataset.scroll);
+      if (!t) return;
       e.preventDefault();
-      var id = a.dataset.scroll;
-      var onHome = !/^#\/works\//.test(location.hash);
-      if (onHome) { goTo(id, true); }
-      else { pendingScroll = id; location.hash = "#/"; }
+      t.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
     });
   });
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  var brand = document.querySelector(".brand");
-  if (brand) brand.addEventListener("click", function () { homeScroll = null; if (!/^#\/works\//.test(location.hash)) window.scrollTo({ top: 0, behavior: "smooth" }); });
-  window.addEventListener("hashchange", route);
-  route();
+  var who = document.querySelector(".who");
+  if (who) who.addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); });
+
+  var start = location.hash.match(/^#\/works\/([\w-]+)/);
+  if (start) { var k = W.findIndex(function (w) { return w.id === start[1]; }); if (k >= 0) cur = k; }
+  render();
+  window.addEventListener("hashchange", fromHash);
 })();
