@@ -53,7 +53,7 @@
 
   function deckBar(w, i) {
     var parts = w.videos.length > 1 ? w.videos.map(function (v, k) {
-      return '<button class="btn part" data-part="' + k + '" aria-pressed="' + (k === part) + '">' + (k + 1) + '편</button>';
+      return '<button class="btn part" data-part="' + k + '" aria-pressed="' + (k === part) + '">' + esc(v.label || (k + 1) + '편') + '</button>';
     }).join("") : "";
     return '<div class="deck-bar"><span class="count">테이크 <b>' + pad(i + 1) + '</b> / ' + pad(W.length) + (playingFull ? "" : " · 소리 없이 미리보기") + '</span>' +
       '<div class="ctl">' + parts +
