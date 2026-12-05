@@ -161,7 +161,7 @@ window.PORTFOLIO = {
       videos: [{ file: "drink", youtube: "" }],
       context: "대학교 졸업 발표 작품",
       result: "졸업 발표 인기상",
-      role: "팀장, 기획, 제작 (3인 팀)",
+      role: "팀장, 기획, 제작 (4인 팀)",
       tools: "Illustrator, Blender, Premiere Pro",
       points: ["제로 슈거 과일 음료의 맛별 라인업을 장면과 키 카피로 보여 주도록 기획하고 제작했습니다. 게임, 웹, 영상 8팀이 함께한 졸업 발표에서 인기상을 받았습니다."]
     }
