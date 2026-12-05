@@ -27,6 +27,19 @@ window.PORTFOLIO = {
       ]
     },
     {
+      id: "kkenoni", title: "송년회 다음 날, 김대리 방전", badge: "공모전 출품", kind: "AI 숏폼 · CM송", ratio: "9:16", length: "30초",
+      videos: [{ file: "kkenoni", youtube: "" }],
+      context: "2026 종근당 깨노니 CM송 가요제",
+      result: "출품",
+      role: "기획, 콘티, AI 생성, 모션그래픽, 편집 단독",
+      tools: "ChatGPT 이미지, Wan 3.0 Prime, Suno, After Effects, Premiere Pro, Claude",
+      points: [
+        "공식 CM송 가사는 그대로 두고 Suno로 브라스 디스코로 편곡한 뒤, 송년회 다음 날 방전된 김대리를 깨노니 사원이 충전하는 상황극으로 만들었습니다. 내용은 엉뚱하게, 찍는 방식은 진지한 광고처럼 잡았습니다.",
+        "노래를 낱말 시각과 박자(129 BPM)까지 재어 컷 경계를 맞추고, 펀치 줌과 두근거리는 줌을 가사 박자에 붙였습니다.",
+        "충전 게이지를 After Effects로 직접 만들어 마시는 동안 천천히 차오르게 해 효능을 과장하지 않았고, 색을 충전 전에는 차갑게, 충전 후에는 따뜻하게 나눴습니다."
+      ]
+    },
+    {
       id: "seven", title: "07:00", badge: "뮤직비디오", kind: "AI 뮤직비디오", ratio: "9:16", length: "75초",
       videos: [{ file: "seven", youtube: "" }],
       context: "2026 한국세라믹기술원 AI 영상 공모전 「세라믹이 사라진 세상」",
