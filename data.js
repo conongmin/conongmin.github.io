@@ -27,7 +27,7 @@ window.PORTFOLIO = {
       ]
     },
     {
-      id: "kkenoni", title: "송년회 다음 날, 김대리 방전", badge: "공모전 출품", kind: "AI 숏폼 · CM송", ratio: "9:16", length: "30초",
+      id: "kkenoni", yt: "shorts/FlbNjE3E9Yg", title: "송년회 다음 날, 김대리 방전", badge: "공모전 출품", kind: "AI 숏폼 · CM송", ratio: "9:16", length: "30초",
       videos: [{ file: "kkenoni", youtube: "" }],
       context: "2026 종근당 깨노니 CM송 가요제",
       result: "출품",
