@@ -82,6 +82,26 @@ window.PORTFOLIO = {
       ]
     },
     {
+      id: "dhuolen", yt: "@dhuolen", title: "Dhuolen 재즈 플레이리스트 채널", badge: "채널 운영", kind: "유튜브 채널 운영", ratio: "16:9", length: "1시간 안팎 플레이리스트 5편",
+      videos: [
+        { file: "dhuolen", label: "Vol.1 노을", youtube: "aIOhqznknhw" },
+        { file: "dhuolen", label: "Vol.2 입김", youtube: "2e32TTNvrss" },
+        { file: "dhuolen", label: "Vol.3 첫눈", youtube: "NCgeIXCitT0" },
+        { file: "dhuolen", label: "Vol.4 붉은 조명", youtube: "jlI0wr49tFE" },
+        { file: "dhuolen", label: "Vol.5 밤기차", youtube: "KtkMFLSjwjU" }
+      ],
+      context: "개인 유튜브 채널 Dhuolen (@dhuolen), 가상의 인디 재즈 밴드 콘셉트",
+      result: "운영 중",
+      role: "채널 기획, 가사, 곡 선정과 순서, 음원 마스터링, 영상 디자인, 썸네일, 업로드 단독",
+      tools: "Suno, Veo, Real-ESRGAN, FFmpeg, Python, Claude",
+      points: [
+        "가상의 인디 재즈 밴드 Dhuolen을 만들어 2026년 11월부터 1시간 안팎의 플레이리스트 5편을 올렸습니다. 편마다 노을, 겨울밤, 첫눈, 붉은 조명, 밤기차처럼 장면을 하나 정해 곡과 그림을 맞췄습니다.",
+        "곡 끝의 무음을 자르고 음량을 -14 LUFS로 맞춘 뒤 곡 사이를 2초로 이어, 1시간 넘게 틀어 둬도 소리 크기가 들쭉날쭉하지 않게 했습니다.",
+        "배경 영상은 4K로 키우고 워터마크를 지운 뒤, 가장 비슷한 두 프레임을 찾아 이어 끊김 없이 반복되게 했습니다. 음악에 맞춰 움직이는 막대, 곡 목록, 진행 줄을 화면에 올렸습니다.",
+        "첫 편을 올린 뒤 제목을 장르 나열 대신 '창밖에 첫눈이 와서, 불 끄고 틀어 둔 재즈'처럼 듣는 상황을 말하는 문장으로 바꿨고, 밤에 듣는 음악이라 저녁 8시 예약 공개로 올립니다."
+      ]
+    },
+    {
       id: "varo", title: "바로피트니스 홍보 숏폼", badge: "직접 촬영", kind: "홍보 숏폼", ratio: "9:16", length: "50초",
       videos: [{ file: "varo", youtube: "" }],
       context: "헬스장 공간과 시설 소개",
