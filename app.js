@@ -100,6 +100,7 @@
         '<dl class="fields">' +
           field("연락", '<a href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a>', "full title", true) +
           field("이름", D.name, "half") + field("유튜브", '<a href="' + esc(D.channel) + '" target="_blank" rel="noopener">@conongmin</a>', "half", true) +
+          (D.sideChannel ? field("운영 채널", esc(D.sideChannel.name) + ' · <a href="' + esc(D.sideChannel.url) + '" target="_blank" rel="noopener">' + esc(D.sideChannel.handle) + '</a>', "full", true) : "") +
         '</dl></div></section>';
     bind();
   }

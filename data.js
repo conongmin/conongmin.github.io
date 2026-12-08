@@ -7,6 +7,7 @@ window.PORTFOLIO = {
   lead: "메시지를 먼저 설계하고, 끝까지 직접 완성합니다",
   email: "nhm527@naver.com",
   channel: "https://www.youtube.com/@conongmin",
+  sideChannel: { name: "Dhuolen 재즈 플레이리스트", handle: "@dhuolen", url: "https://www.youtube.com/@dhuolen" },
   results: [
     { big: "우수상", text: "제7회 하이라이트TV AI 공모전 숏폼 부문" },
     { big: "4일", text: "농협 추석 홍보 영상 2편, 의뢰부터 최종본까지" },
@@ -79,26 +80,6 @@ window.PORTFOLIO = {
         "'복선을 심고, 잊게 하고, 다시 떠올리게 한 뒤 소름으로 끝내는' 구조로 대본을 짜고, Claude를 적극 활용해 여러 버전을 비교하며 다듬었습니다.",
         "장면별 일러스트를 만들어 천천히 확대·이동하고, 다시 나오는 장면은 같은 그림을 재사용해 이야기에 집중되게 했습니다.",
         "나레이션은 ElevenLabs로, 배경음악은 Suno로 만든 짧은 곡을 크로스페이드로 이어 13분 넘게 끊기지 않게 깔았습니다."
-      ]
-    },
-    {
-      id: "dhuolen", yt: "@dhuolen", title: "Dhuolen 재즈 플레이리스트 채널", badge: "채널 운영", kind: "유튜브 채널 운영", ratio: "16:9", length: "1시간 안팎 플레이리스트 5편",
-      videos: [
-        { file: "dhuolen", label: "Vol.1 노을", youtube: "aIOhqznknhw" },
-        { file: "dhuolen", label: "Vol.2 입김", youtube: "2e32TTNvrss" },
-        { file: "dhuolen", label: "Vol.3 첫눈", youtube: "NCgeIXCitT0" },
-        { file: "dhuolen", label: "Vol.4 붉은 조명", youtube: "jlI0wr49tFE" },
-        { file: "dhuolen", label: "Vol.5 밤기차", youtube: "KtkMFLSjwjU" }
-      ],
-      context: "개인 유튜브 채널 Dhuolen (@dhuolen), 가상의 인디 재즈 밴드 콘셉트",
-      result: "운영 중",
-      role: "채널 기획, 가사, 곡 선정과 순서, 음원 마스터링, 영상 디자인, 썸네일, 업로드 단독",
-      tools: "Suno, Veo, Real-ESRGAN, FFmpeg, Python, Claude",
-      points: [
-        "가상의 인디 재즈 밴드 Dhuolen을 만들어 2026년 11월부터 1시간 안팎의 플레이리스트 5편을 올렸습니다. 편마다 노을, 겨울밤, 첫눈, 붉은 조명, 밤기차처럼 장면을 하나 정해 곡과 그림을 맞췄습니다.",
-        "곡 끝의 무음을 자르고 음량을 -14 LUFS로 맞춘 뒤 곡 사이를 2초로 이어, 1시간 넘게 틀어 둬도 소리 크기가 들쭉날쭉하지 않게 했습니다.",
-        "배경 영상은 4K로 키우고 워터마크를 지운 뒤, 가장 비슷한 두 프레임을 찾아 이어 끊김 없이 반복되게 했습니다. 음악에 맞춰 움직이는 막대, 곡 목록, 진행 줄을 화면에 올렸습니다.",
-        "첫 편을 올린 뒤 제목을 장르 나열 대신 '창밖에 첫눈이 와서, 불 끄고 틀어 둔 재즈'처럼 듣는 상황을 말하는 문장으로 바꿨고, 밤에 듣는 음악이라 저녁 8시 예약 공개로 올립니다."
       ]
     },
     {
@@ -218,7 +199,8 @@ window.PORTFOLIO = {
   ],
   about: [
     "약 2년간 트레이너로 일하며 고객이 원하는 결과를 먼저 정하고, 그 과정을 단계로 보여 주는 방식으로 설득했습니다.",
-    "지금은 같은 방식으로 영상을 만듭니다. 메시지를 정하고, 콘티로 설계하고, 촬영, AI 생성, 편집으로 완성합니다."
+    "지금은 같은 방식으로 영상을 만듭니다. 메시지를 정하고, 콘티로 설계하고, 촬영, AI 생성, 편집으로 완성합니다.",
+    "2026년 11월부터 유튜브에서 가상의 인디 재즈 밴드 Dhuolen의 플레이리스트 채널을 운영하고 있습니다. 곡 선정, 영상, 썸네일, 업로드까지 혼자 합니다."
   ],
   skills: ["Premiere Pro", "After Effects", "Photoshop", "Illustrator", "Nano Banana", "Kling", "Grok", "Gemini", "ChatGPT", "Claude", "Remotion"]
 };
