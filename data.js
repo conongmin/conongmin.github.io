@@ -28,10 +28,10 @@ window.PORTFOLIO = {
       ]
     },
     {
-      id: "kkenoni", yt: "shorts/FlbNjE3E9Yg", title: "송년회 다음 날, 김대리 방전", badge: "공모전 출품", kind: "AI 숏폼 · CM송", ratio: "9:16", length: "30초",
+      id: "kkenoni", yt: "shorts/FlbNjE3E9Yg", title: "송년회 다음 날, 김대리 방전", badge: "애정상", kind: "AI 숏폼 · CM송", ratio: "9:16", length: "30초",
       videos: [{ file: "kkenoni", youtube: "" }],
       context: "2026 종근당 깨노니 CM송 가요제",
-      result: "출품",
+      result: "애정상",
       role: "기획, 콘티, AI 생성, 모션그래픽, 편집 단독",
       tools: "ChatGPT 이미지, Wan 3.0 Prime, Suno, After Effects, Premiere Pro, Claude",
       points: [
@@ -119,7 +119,7 @@ window.PORTFOLIO = {
       points: [
         "마감일과 로고 사용 방식을 작업 전에 질문해 확인했습니다.",
         "대본이 1분을 넘자 품목을 나누는 구성안을 제시해 길이 기준을 합의했습니다.",
-        "해석이 갈리는 인트로 요청은 2가지 버전으로 만들어 고르게 했습니다.",
+        "수정 요청까지 반영해 4일 만에 납품했습니다.",
         "클라이언트 반응: \"역대급인 거 같아요\", \"진짜 너무 감동입니다\""
       ]
     },
